@@ -153,4 +153,9 @@ class Loan
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return sprintf('Prêt n°%s (%s)', $this->id ?? '?', $this->copy);
+    }
 }

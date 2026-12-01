@@ -124,4 +124,9 @@ class Reservation
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        return sprintf('Réservation n°%s', $this->id ?? '?');
+    }
 }
