@@ -90,3 +90,11 @@ Adhérent actif avec abonnement non terminé, exemplaire disponible, et nombre d
 cours inférieur au maximum de sa formule. La date de retour est calculée à partir de la durée
 de prêt de la formule. Les prêts rendus ne comptent pas dans la limite. Un abonnement qui se
 termine le jour même permet encore d'emprunter.
+
+**D21. Retour d'un exemplaire.**
+Un exemplaire peut être rendu sur n'importe quel site : il appartient alors au site où il a
+été rendu, ce qui évite un transfert vide. Un retour le jour de l'échéance n'est pas un retard.
+
+**D22. Pénalité de retard.**
+Montant = jours de retard × amende par jour de la formule de l'adhérent, calculé et figé au
+moment du retour. Le calcul se fait en jours calendaires, sans tenir compte de l'heure.

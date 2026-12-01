@@ -5,9 +5,13 @@ namespace App\Service;
 use App\Entity\Copy;
 use App\Entity\Loan;
 use App\Entity\Member;
+use App\Entity\Penalty;
+use App\Entity\Site;
 use App\Entity\User;
 use App\Enum\CopyStatus;
 use App\Enum\MemberStatus;
+use App\Enum\PenaltyReason;
+use App\Enum\PenaltyStatus;
 use App\Exception\LoanRuleViolation;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -65,6 +69,31 @@ class LoanService
         return $loan;
     }
 
+    /**
+     * Enregistre le retour d'un exemplaire sur un site, avec pénalité si le retour est tardif.
+     *
+     * @throws LoanRuleViolation si le prêt a déjà été rendu
+     */
+    public function returnLoan(Loan $loan, Site $returnSite, ?\DateTimeImmutable $now = null): Loan
+    {
+        $now ??= new \DateTimeImmutable();
+
+        if ($loan->getReturnedAt() !== null) {
+            throw new LoanRuleViolation('Ce prêt a déjà été rendu.');
+        }
+
+        $loan->setReturnedAt($now)->setReturnSite($returnSite);
+
+        // L'exemplaire est physiquement sur le site où il a été rendu.
+        $loan->getCopy()->setSite($returnSite)->setStatus(CopyStatus::Available);
+
+        $this->applyLatePenalty($loan, $now);
+
+        $this->em->flush();
+
+        return $loan;
+    }
+
     /** Nombre de prêts non rendus de l'adhérent. */
     public function countCurrentLoans(Member $member): int
     {
@@ -72,5 +101,31 @@ class LoanService
             'member' => $member,
             'returnedAt' => null,
         ]);
+    }
+
+    private function applyLatePenalty(Loan $loan, \DateTimeImmutable $now): ?Penalty
+    {
+        $returnDay = $now->setTime(0, 0);
+        $dueDay = $loan->getDueAt()->setTime(0, 0);
+
+        // Un retour le jour de l'échéance n'est pas un retard.
+        if ($returnDay <= $dueDay) {
+            return null;
+        }
+
+        $lateDays = (int) $dueDay->diff($returnDay)->days;
+        $member = $loan->getMember();
+        $amount = number_format($lateDays * (float) $member->getPlan()->getFinePerDay(), 2, '.', '');
+
+        $penalty = (new Penalty())
+            ->setMember($member)
+            ->setLoan($loan)
+            ->setAmount($amount)
+            ->setReason(PenaltyReason::Late)
+            ->setStatus(PenaltyStatus::Due)
+            ->setCreatedAt($now);
+        $this->em->persist($penalty);
+
+        return $penalty;
     }
 }
