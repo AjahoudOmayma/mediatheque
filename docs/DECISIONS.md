@@ -82,3 +82,11 @@ par l'inscription (niveau 3).
 
 **D19. Montants sans devise.**
 L'énoncé ne précise pas la devise. Les prix et amendes sont des décimaux sans unité.
+
+## 2026-12-01 (règles métier)
+
+**D20. Conditions d'un emprunt.**
+Adhérent actif avec abonnement non terminé, exemplaire disponible, et nombre de prêts en
+cours inférieur au maximum de sa formule. La date de retour est calculée à partir de la durée
+de prêt de la formule. Les prêts rendus ne comptent pas dans la limite. Un abonnement qui se
+termine le jour même permet encore d'emprunter.
