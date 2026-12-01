@@ -242,4 +242,11 @@ class Edition
 
         return $this;
     }
+
+    public function __toString(): string
+    {
+        $title = $this->title ?? $this->work?->getTitle() ?? 'Édition';
+
+        return sprintf('%s [%s]', $title, $this->isbn ?? $this->format->value);
+    }
 }
