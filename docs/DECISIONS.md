@@ -125,3 +125,16 @@ pas l'exemplaire : à son arrivée il redevient disponible, et la file est servi
 **D28. Exemplaire mis de côté.**
 Seul l'adhérent qui l'a réservé peut l'emprunter, tant que son délai n'est pas dépassé. Son emprunt
 fait passer la réservation à « honorée ».
+
+**D29. Prolongation.**
+Une seule prolongation par prêt, d'une durée égale à la durée initiale de la formule.
+Refusée si une réservation attend l'édition au moment de la demande.
+
+**D30. Exemplaire perdu ou abîmé.**
+Le prêt est clôturé (date de retour = date de déclaration), l'exemplaire passe en `lost`
+ou `damaged`, et une pénalité est créée au nom de l'adhérent.
+Un exemplaire `lost` ou `damaged` n'est plus empruntable.
+
+**D31. Prix de remplacement.**
+L'entité Edition ne porte pas de prix de remplacement distinct (pas de migration à ce stade).
+Le montant de la pénalité perte/dommage est donc forfaitaire : 25,00 €.

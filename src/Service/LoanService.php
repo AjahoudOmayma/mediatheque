@@ -110,6 +110,50 @@ class LoanService
         return $loan;
     }
 
+        /**
+     * Déclare l'exemplaire d'un prêt perdu ou abîmé : le prêt est clôturé, l'exemplaire
+     * passe dans l'état correspondant, une pénalité forfaitaire est créée.
+     *
+     * @throws LoanRuleViolation si le prêt est déjà rendu
+     */
+    public function declareLostOrDamaged(
+        Loan $loan,
+        PenaltyReason $reason,
+        ?\DateTimeImmutable $now = null
+    ): Penalty {
+        if (!in_array($reason, [PenaltyReason::Lost, PenaltyReason::Damaged], true)) {
+            throw new \InvalidArgumentException('Raison attendue : Lost ou Damaged.');
+        }
+
+        if ($loan->getReturnedAt() !== null) {
+            throw new LoanRuleViolation('Ce prêt est déjà rendu.');
+        }
+
+        $now ??= new \DateTimeImmutable();
+        $copy = $loan->getCopy();
+
+        $loan->setReturnedAt($now);
+
+        $copy->setStatus($reason === PenaltyReason::Lost ? CopyStatus::Lost : CopyStatus::Damaged);
+
+        // Prix de remplacement forfaitaire (D31). L'entité Edition n'a pas de champ dédié.
+        $amount = '25.00';
+
+        $penalty = (new Penalty())
+            ->setMember($loan->getMember())
+            ->setLoan($loan)
+            ->setCopy($copy)
+            ->setAmount($amount)
+            ->setReason($reason)
+            ->setStatus(PenaltyStatus::Due)
+            ->setCreatedAt($now);
+        $this->em->persist($penalty);
+        $this->em->flush();
+
+        return $penalty;
+    }
+    
+
     /** Nombre de prêts non rendus de l'adhérent. */
     public function countCurrentLoans(Member $member): int
     {
