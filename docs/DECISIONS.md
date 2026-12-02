@@ -152,4 +152,6 @@ Ce journal répond aux questions de l'énoncé aux entrées suivantes :
 - *Que faire quand Open Library renvoie des données incomplètes ou différentes de celles du catalogue ?* -> Marquage `needsReview` sans écrasement, voir **D10**.
 
 **D33. Choix de l'implémentation de la sécurité.**
-Utilisation du composant `symfony/security-bundle` natif de Symfony, avec un `form_login` classique. L'entité `User` (compte de connexion) est séparée de `Member` (profil d'emprunteur). Le rôle `ROLE_USER` est attribué par défaut à tous les comptes, et les rôles spécifiques (`ROLE_MEMBER`, `ROLE_LIBRARIAN`, `ROLE_ADMIN`) sont attribués explicitement via les fixtures.
+Utilisation du composant `symfony/security-bundle` natif de Symfony, avec un `form_login` classique. L'entité `User` (compte de connexion) est séparée de `Member` (profil d'emprunteur). Le rôle `ROLE_USER` est attribué par défaut à tous les comptes, et les rôles spécifiques (`ROLE_MEMBER`, `ROLE_LIBRARIAN`, `ROLE_ADMIN`) sont attribués explicitement via les fixtures.  
+
+
