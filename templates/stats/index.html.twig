@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{% block title %}Statistiques{% endblock %}
+{% block body %}
+    <div class="container mt-4">
+        <h1>Statistiques</h1>
+
+        <h2 class="h4 mt-4">Top 10 les plus empruntés</h2>
+        <table class="table table-sm">
+            <thead>
+                <tr><th>Titre</th><th>Prêts</th></tr>
+            </thead>
+            <tbody>
+                {% for row in top %}
+                    <tr><td>{{ row.title }}</td><td>{{ row.loans }}</td></tr>
+                {% else %}
+                    <tr><td colspan="2">Aucune donnée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="h4 mt-4">Taux de rotation (prêts / exemplaires)</h2>
+        <table class="table table-sm">
+            <thead>
+                <tr><th>Titre</th><th>Exemplaires</th><th>Prêts</th><th>Rotation</th></tr>
+            </thead>
+            <tbody>
+                {% for row in rotation %}
+                    <tr>
+                        <td>{{ row.title }}</td>
+                        <td>{{ row.copies }}</td>
+                        <td>{{ row.loans }}</td>
+                        <td>{{ row.turnover }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Aucune donnée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="h4 mt-4">Jamais empruntés</h2>
+        <ul>
+            {% for row in never %}
+                <li>{{ row.title }}</li>
+            {% else %}
+                <li>Tous les documents ont été empruntés au moins une fois.</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

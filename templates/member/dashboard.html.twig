@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon Espace{% endblock %}
+{% block body %}
+    <div class="container mt-4">
+        <h1>Bienvenue, {{ member.user.firstName }} !</h1>
+        <p>Carte : {{ member.cardNumber }} | Formule : {{ member.plan.name }}</p>
+
+        <h2 class="h4 mt-4">Mes prêts en cours</h2>
+        <table class="table">
+            <thead>
+                <tr><th>Document</th><th>Emprunté le</th><th>À rendre le</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+                {% for loan in currentLoans %}
+                    <tr>
+                        <td>{{ loan.copy.edition.title ?? loan.copy.edition.work.title ?? 'Inconnu' }}</td>
+                        <td>{{ loan.loanedAt|date('d/m/Y') }}</td>
+                        <td class="{{ loan.dueAt < date() ? 'text-danger fw-bold' : '' }}">
+                            {{ loan.dueAt|date('d/m/Y') }}
+                        </td>
+                        <td>{{ loan.dueAt < date() ? 'En retard' : 'En cours' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4">Aucun prêt en cours.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2 class="h4 mt-4">Mes réservations</h2>
+        <ul>
+            {% for res in activeReservations %}
+                <li>{{ res.edition.title ?? res.edition.work.title }} ({{ res.status.value }})</li>
+            {% else %}
+                <li>Aucune réservation active.</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
