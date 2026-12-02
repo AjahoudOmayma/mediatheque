@@ -138,3 +138,18 @@ Un exemplaire `lost` ou `damaged` n'est plus empruntable.
 **D31. Prix de remplacement.**
 L'entité Edition ne porte pas de prix de remplacement distinct (pas de migration à ce stade).
 Le montant de la pénalité perte/dommage est donc forfaitaire : 25,00 €.
+
+
+
+## 2026-12-02 (Finalisation)
+
+**D32. Récapitulatif des "Questions à trancher".**
+Ce journal répond aux questions de l'énoncé aux entrées suivantes :
+- *Deux éditions d'un même roman sont-elles la même œuvre ?* -> Oui, voir **D3** et **D4**.
+- *Un adhérent peut-il réserver un document disponible uniquement dans l'autre site ?* -> Oui, voir **D7** et **D24**.
+- *Combien de temps un document réservé reste-t-il mis de côté une fois revenu ?* -> 5 jours, voir **D8** et **D25**.
+- *Comment représenter les auteurs multiples, les traducteurs, les illustrateurs ?* -> Table de liaison avec rôles, voir **D5**.
+- *Que faire quand Open Library renvoie des données incomplètes ou différentes de celles du catalogue ?* -> Marquage `needsReview` sans écrasement, voir **D10**.
+
+**D33. Choix de l'implémentation de la sécurité.**
+Utilisation du composant `symfony/security-bundle` natif de Symfony, avec un `form_login` classique. L'entité `User` (compte de connexion) est séparée de `Member` (profil d'emprunteur). Le rôle `ROLE_USER` est attribué par défaut à tous les comptes, et les rôles spécifiques (`ROLE_MEMBER`, `ROLE_LIBRARIAN`, `ROLE_ADMIN`) sont attribués explicitement via les fixtures.

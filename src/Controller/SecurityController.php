@@ -12,8 +12,9 @@ class SecurityController extends AbstractController
     #[Route('/login', name: 'app_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
+        // Si l'utilisateur est déjà connecté, on le redirige vers les stats
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_catalog'); // ou la page d'accueil
+            return $this->redirectToRoute('app_stats');
         }
 
         return $this->render('security/login.html.twig', [

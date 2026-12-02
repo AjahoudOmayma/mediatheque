@@ -19,13 +19,14 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
-                default_target_path: app_member_dashboard
+                default_target_path: app_stats
             logout:
                 path: app_logout
 
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/member, roles: ROLE_MEMBER }
+        - { path: ^/stats, roles: IS_AUTHENTICATED_FULLY } # Optionnel: force la connexion pour voir les stats
 
 when@test:
     security:
