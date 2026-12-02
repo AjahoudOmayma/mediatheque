@@ -20,6 +20,7 @@ use Doctrine\ORM\EntityManagerInterface;
 class LoanService
 {
     private ReservationService $reservations;
+    public const MAX_RENEWALS = 1;
 
     public function __construct(private EntityManagerInterface $em, ?ReservationService $reservations = null)
     {
@@ -116,6 +117,37 @@ class LoanService
             'member' => $member,
             'returnedAt' => null,
         ]);
+    }
+
+    /**
+     * Prolonge un prêt en cours d'une durée égale à celle de la formule.
+     *
+     * @throws LoanRuleViolation si le prêt est rendu, déjà prolongé, ou si quelqu'un attend
+     */
+    public function renew(Loan $loan, ?\DateTimeImmutable $now = null): Loan
+    {
+        $now ??= new \DateTimeImmutable();
+
+        if ($loan->getReturnedAt() !== null) {
+            throw new LoanRuleViolation('Ce prêt est déjà rendu : il ne peut pas être prolongé.');
+        }
+
+        if ($loan->getRenewals() >= self::MAX_RENEWALS) {
+            throw new LoanRuleViolation('Ce prêt a déjà été prolongé une fois.');
+        }
+
+        if ($this->reservations->hasWaitingFor($loan->getCopy()->getEdition())) {
+            throw new LoanRuleViolation('Quelqu\'un attend ce document : la prolongation est refusée.');
+        }
+
+        $plan = $loan->getMember()->getPlan();
+        $loan
+            ->setRenewals($loan->getRenewals() + 1)
+            ->setDueAt($loan->getDueAt()->modify(sprintf('+%d days', $plan->getLoanDays())));
+
+        $this->em->flush();
+
+        return $loan;
     }
 
     /** Réservation prête de l'adhérent pour cet exemplaire, si son délai de retrait n'est pas dépassé. */

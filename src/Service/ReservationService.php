@@ -213,6 +213,15 @@ class ReservationService
         ));
     }
 
+    /** Vrai si au moins une réservation attend un exemplaire de cette édition. */
+    public function hasWaitingFor(Edition $edition): bool
+    {
+        return $this->em->getRepository(Reservation::class)->count([
+            'edition' => $edition,
+            'status' => ReservationStatus::Waiting,
+        ]) > 0;
+    }
+
     private function assign(Reservation $reservation, Copy $copy, \DateTimeImmutable $now): void
     {
         $pickup = $reservation->getPickupSite();
