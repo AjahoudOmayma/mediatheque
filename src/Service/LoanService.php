@@ -6,19 +6,24 @@ use App\Entity\Copy;
 use App\Entity\Loan;
 use App\Entity\Member;
 use App\Entity\Penalty;
+use App\Entity\Reservation;
 use App\Entity\Site;
 use App\Entity\User;
 use App\Enum\CopyStatus;
 use App\Enum\MemberStatus;
 use App\Enum\PenaltyReason;
 use App\Enum\PenaltyStatus;
+use App\Enum\ReservationStatus;
 use App\Exception\LoanRuleViolation;
 use Doctrine\ORM\EntityManagerInterface;
 
 class LoanService
 {
-    public function __construct(private EntityManagerInterface $em)
+    private ReservationService $reservations;
+
+    public function __construct(private EntityManagerInterface $em, ?ReservationService $reservations = null)
     {
+        $this->reservations = $reservations ?? new ReservationService($em);
     }
 
     /**
@@ -39,7 +44,13 @@ class LoanService
             throw new LoanRuleViolation('L\'abonnement de cet adhérent est terminé.');
         }
 
-        if ($copy->getStatus() !== CopyStatus::Available) {
+        $reservation = null;
+        if ($copy->getStatus() === CopyStatus::OnHold) {
+            $reservation = $this->findHoldFor($member, $copy, $now);
+            if ($reservation === null) {
+                throw new LoanRuleViolation('Cet exemplaire est mis de côté pour un autre adhérent.');
+            }
+        } elseif ($copy->getStatus() !== CopyStatus::Available) {
             throw new LoanRuleViolation('Cet exemplaire n\'est pas disponible.');
         }
 
@@ -62,6 +73,7 @@ class LoanService
             ->setProcessedBy($processedBy);
 
         $copy->setStatus(CopyStatus::OnLoan);
+        $reservation?->setStatus(ReservationStatus::Fulfilled);
 
         $this->em->persist($loan);
         $this->em->flush();
@@ -70,7 +82,8 @@ class LoanService
     }
 
     /**
-     * Enregistre le retour d'un exemplaire sur un site, avec pénalité si le retour est tardif.
+     * Enregistre le retour d'un exemplaire sur un site, avec pénalité si le retour est tardif,
+     * puis sert la file d'attente des réservations de l'édition.
      *
      * @throws LoanRuleViolation si le prêt a déjà été rendu
      */
@@ -91,6 +104,8 @@ class LoanService
 
         $this->em->flush();
 
+        $this->reservations->serveQueue($loan->getCopy()->getEdition(), $now);
+
         return $loan;
     }
 
@@ -101,6 +116,22 @@ class LoanService
             'member' => $member,
             'returnedAt' => null,
         ]);
+    }
+
+    /** Réservation prête de l'adhérent pour cet exemplaire, si son délai de retrait n'est pas dépassé. */
+    private function findHoldFor(Member $member, Copy $copy, \DateTimeImmutable $now): ?Reservation
+    {
+        $reservation = $this->em->getRepository(Reservation::class)->findOneBy([
+            'member' => $member,
+            'assignedCopy' => $copy,
+            'status' => ReservationStatus::Ready,
+        ]);
+
+        if ($reservation !== null && $reservation->getReadyUntil() !== null && $reservation->getReadyUntil() < $now) {
+            return null;
+        }
+
+        return $reservation;
     }
 
     private function applyLatePenalty(Loan $loan, \DateTimeImmutable $now): ?Penalty

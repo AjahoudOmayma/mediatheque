@@ -98,3 +98,30 @@ Un exemplaire peut être rendu sur n'importe quel site : il appartient alors au 
 **D22. Pénalité de retard.**
 Montant = jours de retard × amende par jour de la formule de l'adhérent, calculé et figé au
 moment du retour. Le calcul se fait en jours calendaires, sans tenir compte de l'heure.
+
+**D23. File d'attente.**
+Elle est servie par ordre de création (puis par identifiant), à chaque nouvelle réservation et à
+chaque retour. Toutes les réservations d'une édition se disputent les mêmes exemplaires : dès qu'il
+n'y en a plus de disponible, le service s'arrête.
+
+**D24. Réserver un document disponible est autorisé.**
+S'il est sur le site de retrait, il est mis de côté immédiatement. S'il est sur l'autre site, un
+transfert est créé (statut « en transit » dès l'attribution) et la réservation reste en attente
+jusqu'à l'arrivée de l'exemplaire (voir D9).
+
+**D25. Délai de retrait de 5 jours.**
+Il court à partir du moment où l'exemplaire est prêt (mise de côté, ou arrivée du transfert). Une
+réservation dont le délai est dépassé expire (`expireOverdue`), l'exemplaire est libéré et le suivant
+de la file est servi.
+
+**D26. Limites de réservation.**
+Une seule réservation active par adhérent et par édition, et au plus le nombre de réservations de
+sa formule. Les réservations terminées (honorées, annulées, expirées) ne comptent pas.
+
+**D27. Annulation.**
+Annuler une réservation prête libère l'exemplaire pour le suivant. Annuler pendant le transit n'arrête
+pas l'exemplaire : à son arrivée il redevient disponible, et la file est servie.
+
+**D28. Exemplaire mis de côté.**
+Seul l'adhérent qui l'a réservé peut l'emprunter, tant que son délai n'est pas dépassé. Son emprunt
+fait passer la réservation à « honorée ».
